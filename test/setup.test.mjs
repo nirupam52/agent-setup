@@ -9,6 +9,7 @@ import {
   npxInvocation,
   parseManifest,
   parseOptions,
+  pruneCandidates,
 } from '../setup.mjs';
 
 test('parses and de-duplicates manifest entries', () => {
@@ -51,12 +52,12 @@ test('groups skills into one CLI call per source', () => {
 });
 
 test('uses the default agents unless --agent is given', () => {
-  assert.deepEqual(parseOptions([]), { agents: DEFAULT_AGENTS });
-  assert.deepEqual(parseOptions(['--agent', 'codex', '-a', 'pi']), { agents: ['codex', 'pi'] });
+  assert.deepEqual(parseOptions([]), { agents: DEFAULT_AGENTS, prune: false });
+  assert.deepEqual(parseOptions(['--agent', 'codex', '-a', 'pi', '--prune']), { agents: ['codex', 'pi'], prune: true });
 });
 
 test('accepts the old --global flag and rejects unknown options', () => {
-  assert.deepEqual(parseOptions(['--global', '-a', 'codex']), { agents: ['codex'] });
+  assert.deepEqual(parseOptions(['--global', '-a', 'codex']), { agents: ['codex'], prune: false });
   assert.throws(() => parseOptions(['--project']), /Unknown option: --project/);
   assert.throws(() => parseOptions(['--agent']), /requires an agent name/);
 });
@@ -80,5 +81,20 @@ test('uses cmd.exe for the Windows npx shim', () => {
   assert.deepEqual(
     npxInvocation(['--version'], 'win32'),
     { command: 'cmd.exe', args: ['/d', '/s', '/c', 'npx.cmd', '--version'] },
+  );
+});
+
+test('prunes only CLI-installed skills that the manifest no longer lists', () => {
+  const installed = [
+    { name: 'tdd', status: 'tracked', renamedFrom: null },
+    { name: 'old-skill', status: 'tracked', renamedFrom: null },
+    { name: 'gone-from-disk', status: 'missing', renamedFrom: null },
+    { name: 'my-own-skill', status: 'untracked', renamedFrom: null },
+    { name: 'review', status: 'tracked', renamedFrom: 'code-review' },
+    { name: 'bad&name', status: 'tracked', renamedFrom: null },
+  ];
+  assert.deepEqual(
+    pruneCandidates(installed, [{ source: 'a/b', skill: 'tdd' }, { source: 'a/b', skill: 'code-review' }]),
+    ['old-skill', 'gone-from-disk'],
   );
 });

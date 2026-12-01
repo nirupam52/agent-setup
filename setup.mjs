@@ -52,11 +52,16 @@ export function groupBySource(entries) {
 
 export function parseOptions(argv) {
   const agents = [];
+  let prune = false;
 
   for (let index = 0; index < argv.length; index += 1) {
     const option = argv[index];
     // Setup is always global; accept the old flag so existing commands keep working.
     if (option === '--global' || option === '-g') continue;
+    if (option === '--prune') {
+      prune = true;
+      continue;
+    }
     if (option === '--agent' || option === '-a') {
       const agent = argv[index + 1];
       if (!agent || agent.startsWith('-')) throw new Error(`${option} requires an agent name`);
@@ -68,7 +73,7 @@ export function parseOptions(argv) {
     throw new Error(`Unknown option: ${option}`);
   }
 
-  return { agents: agents.length ? agents : DEFAULT_AGENTS };
+  return { agents: agents.length ? agents : DEFAULT_AGENTS, prune };
 }
 
 export function installArgs(source, skills, { agents = DEFAULT_AGENTS } = {}) {
@@ -82,25 +87,59 @@ export function npxInvocation(args, platform = process.platform) {
   return { command: 'npx', args };
 }
 
-function runSkills(args) {
+// Returns the global skills that the Skills CLI installed (they are in its lock file)
+// and that skills.txt no longer lists. Skills installed by other means are kept.
+export function pruneCandidates(installed, entries) {
+  const wanted = new Set(entries.map(({ skill }) => skill));
+  return installed
+    .filter(({ status }) => status !== 'untracked')
+    .filter(({ name, renamedFrom }) => !wanted.has(name) && !(renamedFrom && wanted.has(renamedFrom)))
+    .map(({ name }) => name)
+    .filter((name) => SKILL_NAME.test(name));
+}
+
+function runSkills(args, { capture = false } = {}) {
   const invocation = npxInvocation(['--yes', SKILLS_CLI, ...args]);
-  const result = spawnSync(invocation.command, invocation.args, { stdio: 'inherit', env: { ...process.env, DISABLE_TELEMETRY: '1' } });
+  const result = spawnSync(invocation.command, invocation.args, {
+    stdio: capture ? ['inherit', 'pipe', 'inherit'] : 'inherit',
+    encoding: 'utf8',
+    env: { ...process.env, DISABLE_TELEMETRY: '1' },
+  });
   if (result.error) throw result.error;
   if (result.status !== 0) process.exitCode = result.status ?? 1;
+  return result.stdout;
+}
+
+function prune(entries) {
+  const output = runSkills(['list', '--global', '--json'], { capture: true });
+  if (process.exitCode) return;
+  const names = pruneCandidates(JSON.parse(output.slice(output.indexOf('['))), entries);
+  if (!names.length) {
+    console.log('Prune: no skills to remove');
+    return;
+  }
+  console.log(`Prune: removing ${names.join(', ')}`);
+  runSkills(['remove', ...names, '--global', '--yes']);
 }
 
 function main() {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
-    console.log(`Usage: node setup.mjs [--agent <agent> ...]\nInstalls skills globally. Default agents: ${DEFAULT_AGENTS.join(', ')}`);
+    console.log(
+      `Usage: node setup.mjs [--agent <agent> ...] [--prune]\n` +
+        `Installs skills globally. Default agents: ${DEFAULT_AGENTS.join(', ')}\n` +
+        `--prune removes CLI-installed global skills that skills.txt no longer lists.`,
+    );
     return;
   }
 
   const options = parseOptions(process.argv.slice(2));
-  for (const [source, skills] of groupBySource(parseManifest(readFileSync(join(root, 'skills.txt'), 'utf8')))) {
+  const entries = parseManifest(readFileSync(join(root, 'skills.txt'), 'utf8'));
+  for (const [source, skills] of groupBySource(entries)) {
     console.log(`Installing from ${source}: ${skills.join(', ')}`);
     runSkills(installArgs(source, skills, options));
     if (process.exitCode) return;
   }
+  if (options.prune) prune(entries);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

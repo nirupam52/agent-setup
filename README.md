@@ -36,4 +36,12 @@ git pull
 node setup.mjs
 ```
 
-Setup installs the latest source version and disables Skills CLI telemetry for its own commands. It uses a pinned Skills CLI version (`SKILLS_CLI` in `setup.mjs`). It does not edit global instruction files or remove skills deleted from `skills.txt`; use `npx skills remove -g <skill>` for removals.
+Setup installs the latest source version and disables Skills CLI telemetry for its own commands. It uses a pinned Skills CLI version (`SKILLS_CLI` in `setup.mjs`). It does not edit global instruction files.
+
+To also remove global skills that you deleted from `skills.txt`, run:
+
+```bash
+node setup.mjs --prune
+```
+
+Prune removes only skills that the Skills CLI installed (skills in its global lock file). It keeps skills that you installed by other means.
