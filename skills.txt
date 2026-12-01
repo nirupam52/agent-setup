@@ -18,13 +18,5 @@ mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|code-review
 mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|codebase-design
 mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|improve-codebase-architecture
 
-# Reviewed 2026-12-01 at 41d4d9afb04a62a4ced3285326998b44895493b1. Runs only when you ask for it.
-juliusbrussee/caveman#41d4d9afb04a62a4ced3285326998b44895493b1|caveman
-
 # Reviewed 2026-12-01 at 22f0b463e7a5e579904dd6211a520321035526f7.
 obra/superpowers#22f0b463e7a5e579904dd6211a520321035526f7|verification-before-completion
-
-# Reviewed 2026-12-01 at 952435f63acece7d2fcb4b4d3c1786c1c43603e0. Frontend-only and large:
-# it adds a Claude Code Stop hook while a build is active, starts headless Chrome,
-# and downloads icons and photos from jsDelivr, Wikimedia and Picsum.
-leonxlnx/taste-skill#952435f63acece7d2fcb4b4d3c1786c1c43603e0|design-taste-frontend
