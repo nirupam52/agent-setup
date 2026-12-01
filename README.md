@@ -1,6 +1,6 @@
 # Coding Agent Setup
 
-Install the same skills for your coding agents on each computer.
+Install the same global skills for your coding agents on each computer.
 
 ## Before you start
 
@@ -21,15 +21,13 @@ Clone this repository, review `skills.txt`, then run:
 node setup.mjs
 ```
 
-By default, setup installs skills in the current project. This works with PromptScript, which supports project skills but has no global skill directory.
+Setup installs every skill globally, without prompts, for `claude-code` and `codex`. The `codex` install goes to `~/.agents/skills`, which other agents such as Pi and OMP also read.
 
-For a global install, select an agent that supports global skills:
+To select other agents, repeat `--agent`. This replaces the default list:
 
 ```bash
-node setup.mjs --global --agent codex
+node setup.mjs --agent claude-code --agent cursor
 ```
-
-Repeat `--agent` to target more than one agent, for example `--global --agent codex --agent claude-code`. Do not target `promptscript` with `--global`; the Skills CLI will reject it.
 
 ## Update another device
 
@@ -38,4 +36,4 @@ git pull
 node setup.mjs
 ```
 
-Setup installs the latest source version and disables Skills CLI telemetry for its own commands. It does not edit global instruction files or remove skills deleted from `skills.txt`; use the Skills CLI directly for removals.
+Setup installs the latest source version and disables Skills CLI telemetry for its own commands. It uses a pinned Skills CLI version (`SKILLS_CLI` in `setup.mjs`). It does not edit global instruction files or remove skills deleted from `skills.txt`; use `npx skills remove -g <skill>` for removals.
