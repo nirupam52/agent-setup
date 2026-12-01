@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
   DEFAULT_AGENTS,
   SKILLS_CLI,
+  checkNodeVersion,
   groupBySource,
   installArgs,
   npxInvocation,
@@ -29,6 +30,11 @@ test('rejects sources that are not pinned to a full commit ID', () => {
   for (const source of ['acme/tools', 'acme/tools#main', 'acme/tools#0f3c2a1', `acme/tools#${SHA}0`, `acme/tools#${SHA.toUpperCase()}`, `acme/tools@${SHA}`, `https://github.com/acme/tools.git#${SHA}`, `./tools#${SHA}`, `../tools#${SHA}`, `/tmp/tools#${SHA}`]) {
     assert.throws(() => parseManifest(`${source}|lint\n`), /Invalid source/, source);
   }
+});
+
+test('requires Node.js 22.20 or later', () => {
+  for (const version of ['22.20.0', '22.21.1', '24.0.0', '30.1.2']) assert.doesNotThrow(() => checkNodeVersion(version), version);
+  for (const version of ['20.19.2', '22.19.9', '18.0.0']) assert.throws(() => checkNodeVersion(version), /Node\.js 22\.20\.0 or later/, version);
 });
 
 test('rejects malformed manifest entries', () => {
