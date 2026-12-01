@@ -4,14 +4,15 @@ Install the same global skills for your coding agents on each computer.
 
 ## Before you start
 
-Install Node.js (includes `npx`), then edit [skills.txt](skills.txt) to list the skills you want:
+Install Node.js 20 or later (includes `npx`), then edit [skills.txt](skills.txt) to list the skills you want:
 
 ```text
 # source|skill
 mattpocock/skills|tdd
+mattpocock/skills#<commit-sha>|implement
 ```
 
-Each non-comment line installs one skill. Keep the manifest in Git so your devices use the same list. Duplicate lines are ignored.
+Each non-comment line installs one skill. Add `#<commit-sha>` to a source to pin it, so every device gets the same version. Keep the manifest in Git so your devices use the same list. Duplicate lines are ignored.
 
 ## Install
 

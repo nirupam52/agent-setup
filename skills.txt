@@ -1,6 +1,6 @@
 # source|skill
-# Edit this file to choose your skills. Re-run install.sh after changing it.
-# Use an immutable source URL when you need the exact same skill version on every device.
+# Edit this file to choose your skills. Re-run `node setup.mjs` after changing it.
+# To get the same skill version on every device, pin the source to a commit: owner/repo#<commit-sha>|skill
 
 mattpocock/skills|grill-with-docs
 mattpocock/skills|implement
