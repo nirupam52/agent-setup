@@ -8,11 +8,27 @@ Install Node.js 20 or later (includes `npx`), then edit [skills.txt](skills.txt)
 
 ```text
 # source|skill
-mattpocock/skills|tdd
-mattpocock/skills#<commit-sha>|implement
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|tdd
 ```
 
-Each non-comment line installs one skill. Add `#<commit-sha>` to a source to pin it, so every device gets the same version. Keep the manifest in Git so your devices use the same list. Duplicate lines are ignored.
+Each non-comment line installs one skill. Pin each source to a full 40-character commit ID after `#`, so every device installs the version you reviewed. The Skills CLI rejects short commit IDs. Keep the manifest in Git so your devices use the same list. Duplicate lines are ignored.
+
+## Review and update a pin
+
+1. Get the latest commit of the source:
+
+   ```bash
+   gh api repos/<owner>/<repo>/commits/HEAD --jq .sha
+   ```
+
+2. List the files that changed between the old and the new pin. Then read the changed `SKILL.md` files and bundled files (scripts, references, hooks in the frontmatter) of each skill you install:
+
+   ```bash
+   gh api repos/<owner>/<repo>/compare/<old-sha>...<new-sha> --jq '.files[].filename'
+   ```
+
+3. Replace the commit ID on every line of that source in `skills.txt`, and update the review comment above the lines.
+4. Open a pull request. After it merges, run `node setup.mjs` on each device.
 
 ## Install
 

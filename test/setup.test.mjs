@@ -13,10 +13,10 @@ import {
 
 test('parses and de-duplicates manifest entries', () => {
   assert.deepEqual(
-    parseManifest('# source|skill\nacme/tools|lint\nacme/tools|lint\nacme/tools#0f3c2a1|verify\nhttps://example.com/skill.git|code-review\n'),
+    parseManifest('# source|skill\nacme/tools|lint\nacme/tools|lint\nacme/tools#0f3c2a1d9e8b7c6a5f4e3d2c1b0a9f8e7d6c5b4a|verify\nhttps://example.com/skill.git|code-review\n'),
     [
       { source: 'acme/tools', skill: 'lint' },
-      { source: 'acme/tools#0f3c2a1', skill: 'verify' },
+      { source: 'acme/tools#0f3c2a1d9e8b7c6a5f4e3d2c1b0a9f8e7d6c5b4a', skill: 'verify' },
       { source: 'https://example.com/skill.git', skill: 'code-review' },
     ],
   );
