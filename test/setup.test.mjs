@@ -11,15 +11,24 @@ import {
   parseOptions,
 } from '../setup.mjs';
 
+const SHA = '0f3c2a1d9e8b7c6a5f4e3d2c1b0a9f8e7d6c5b4a';
+const PIN = `acme/tools#${SHA}`;
+
 test('parses and de-duplicates manifest entries', () => {
   assert.deepEqual(
-    parseManifest('# source|skill\nacme/tools|lint\nacme/tools|lint\nacme/tools#0f3c2a1d9e8b7c6a5f4e3d2c1b0a9f8e7d6c5b4a|verify\nhttps://example.com/skill.git|code-review\n'),
+    parseManifest(`# source|skill\n${PIN}|lint\n${PIN}|lint\n${PIN}|verify\nacme/other#${SHA.toUpperCase()}|format\n`),
     [
-      { source: 'acme/tools', skill: 'lint' },
-      { source: 'acme/tools#0f3c2a1d9e8b7c6a5f4e3d2c1b0a9f8e7d6c5b4a', skill: 'verify' },
-      { source: 'https://example.com/skill.git', skill: 'code-review' },
+      { source: PIN, skill: 'lint' },
+      { source: PIN, skill: 'verify' },
+      { source: `acme/other#${SHA.toUpperCase()}`, skill: 'format' },
     ],
   );
+});
+
+test('rejects sources that are not pinned to a full commit ID', () => {
+  for (const source of ['acme/tools', 'acme/tools#main', 'acme/tools#0f3c2a1', `acme/tools#${SHA}0`, `acme/tools@${SHA}`, `https://github.com/acme/tools.git#${SHA}`, `./tools#${SHA}`, `../tools#${SHA}`, `/tmp/tools#${SHA}`]) {
+    assert.throws(() => parseManifest(`${source}|lint\n`), /Invalid source/, source);
+  }
 });
 
 test('rejects malformed manifest entries', () => {
@@ -27,9 +36,15 @@ test('rejects malformed manifest entries', () => {
 });
 
 test('rejects manifest values that the CLI or cmd.exe would misread', () => {
-  for (const line of ['-g|lint', 'https://example.com/x?a=1&calc|lint', 'acme/tools|lint&calc', 'acme/tools|--global', 'acme/tools|%PATH%', 'acme tools|lint']) {
-    assert.throws(() => parseManifest(`${line}\n`), /Invalid (source|skill name)/, line);
-  }
+  const cases = [
+    ['-g|lint', /Invalid source/],
+    [`https://example.com/x?a=1&calc#${SHA}|lint`, /Invalid source/],
+    [`${PIN}|lint&calc`, /Invalid skill name/],
+    [`${PIN}|--global`, /Invalid skill name/],
+    [`${PIN}|%PATH%`, /Invalid skill name/],
+    [`acme tools#${SHA}|lint`, /Invalid source/],
+  ];
+  for (const [line, message] of cases) assert.throws(() => parseManifest(`${line}\n`), message, line);
 });
 
 test('rejects agent names with shell characters', () => {
