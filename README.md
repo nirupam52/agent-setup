@@ -11,7 +11,7 @@ Install Node.js 20 or later (includes `npx`), then edit [skills.txt](skills.txt)
 mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|tdd
 ```
 
-Each non-comment line installs one skill. Pin each source as `owner/repo#<full 40-character commit ID>`. Setup rejects a source that is not pinned this way, so every device installs the version you reviewed. The Skills CLI rejects short commit IDs. Keep the manifest in Git so your devices use the same list. Duplicate lines are ignored.
+Each non-comment line installs one skill. Pin each source as `owner/repo#<full 40-character commit ID>` in lowercase. Setup rejects a source that is not pinned this way, so every device installs the version you reviewed. The Skills CLI rejects short commit IDs. Keep the manifest in Git so your devices use the same list. Duplicate lines are ignored.
 
 ## Review and update a pin
 
