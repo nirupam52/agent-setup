@@ -13,16 +13,27 @@ import {
 
 test('parses and de-duplicates manifest entries', () => {
   assert.deepEqual(
-    parseManifest('# source|skill\nacme/tools|lint\nacme/tools|lint\nhttps://example.com/skill?ref=one&tag=two|verify\n'),
+    parseManifest('# source|skill\nacme/tools|lint\nacme/tools|lint\nacme/tools#0f3c2a1|verify\nhttps://example.com/skill.git|code-review\n'),
     [
       { source: 'acme/tools', skill: 'lint' },
-      { source: 'https://example.com/skill?ref=one&tag=two', skill: 'verify' },
+      { source: 'acme/tools#0f3c2a1', skill: 'verify' },
+      { source: 'https://example.com/skill.git', skill: 'code-review' },
     ],
   );
 });
 
 test('rejects malformed manifest entries', () => {
   assert.throws(() => parseManifest('acme/tools|lint|ignored\n'), /Invalid skill entry/);
+});
+
+test('rejects manifest values that the CLI or cmd.exe would misread', () => {
+  for (const line of ['-g|lint', 'https://example.com/x?a=1&calc|lint', 'acme/tools|lint&calc', 'acme/tools|--global', 'acme/tools|%PATH%', 'acme tools|lint']) {
+    assert.throws(() => parseManifest(`${line}\n`), /Invalid (source|skill name)/, line);
+  }
+});
+
+test('rejects agent names with shell characters', () => {
+  assert.throws(() => parseOptions(['--agent', 'codex&calc']), /Invalid agent name/);
 });
 
 test('groups skills into one CLI call per source', () => {

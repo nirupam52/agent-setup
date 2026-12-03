@@ -11,6 +11,19 @@ export const SKILLS_CLI = 'skills@1.9.1';
 // codex installs to ~/.agents/skills, which other agents such as Pi and OMP also read.
 export const DEFAULT_AGENTS = ['claude-code', 'codex'];
 
+// On Windows, npx runs through cmd.exe, which treats these characters as syntax.
+const UNSAFE_CHARACTERS = /[\s&|<>^%!"'`()]/;
+const SKILL_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+function validateEntry(source, skill, rawLine) {
+  if (source.startsWith('-') || UNSAFE_CHARACTERS.test(source)) {
+    throw new Error(`Invalid source (leading "-", whitespace or shell characters): ${rawLine}`);
+  }
+  if (!SKILL_NAME.test(skill)) {
+    throw new Error(`Invalid skill name (use letters, digits, ".", "_" and "-"): ${rawLine}`);
+  }
+}
+
 export function parseManifest(text) {
   const seen = new Set();
   const entries = [];
@@ -21,6 +34,7 @@ export function parseManifest(text) {
     const parts = line.split('|').map((part) => part.trim());
     if (parts.length !== 2 || !parts[0] || !parts[1]) throw new Error(`Invalid skill entry: ${rawLine}`);
     const [source, skill] = parts;
+    validateEntry(source, skill, rawLine);
     const key = `${source}|${skill}`;
     if (!seen.has(key)) entries.push({ source, skill });
     seen.add(key);
@@ -46,6 +60,7 @@ export function parseOptions(argv) {
     if (option === '--agent' || option === '-a') {
       const agent = argv[index + 1];
       if (!agent || agent.startsWith('-')) throw new Error(`${option} requires an agent name`);
+      if (!SKILL_NAME.test(agent)) throw new Error(`Invalid agent name: ${agent}`);
       agents.push(agent);
       index += 1;
       continue;
