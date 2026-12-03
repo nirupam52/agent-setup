@@ -6,6 +6,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 
+// Update this version on purpose, in its own pull request.
+export const SKILLS_CLI = 'skills@1.9.1';
+// codex installs to ~/.agents/skills, which other agents such as Pi and OMP also read.
+export const DEFAULT_AGENTS = ['claude-code', 'codex'];
+
 export function parseManifest(text) {
   const seen = new Set();
   const entries = [];
@@ -32,15 +37,12 @@ export function groupBySource(entries) {
 }
 
 export function parseOptions(argv) {
-  let global = false;
   const agents = [];
 
   for (let index = 0; index < argv.length; index += 1) {
     const option = argv[index];
-    if (option === '--global' || option === '-g') {
-      global = true;
-      continue;
-    }
+    // Setup is always global; accept the old flag so existing commands keep working.
+    if (option === '--global' || option === '-g') continue;
     if (option === '--agent' || option === '-a') {
       const agent = argv[index + 1];
       if (!agent || agent.startsWith('-')) throw new Error(`${option} requires an agent name`);
@@ -51,15 +53,11 @@ export function parseOptions(argv) {
     throw new Error(`Unknown option: ${option}`);
   }
 
-  if (global && !agents.length) {
-    throw new Error('Global installation requires at least one --agent with a global skills directory');
-  }
-  return { global, agents };
+  return { agents: agents.length ? agents : DEFAULT_AGENTS };
 }
 
-export function installArgs(source, skills, { global = false, agents = [] } = {}) {
-  const args = ['add', source, ...skills.flatMap((skill) => ['--skill', skill])];
-  if (global) args.push('--global');
+export function installArgs(source, skills, { agents = DEFAULT_AGENTS } = {}) {
+  const args = ['add', source, ...skills.flatMap((skill) => ['--skill', skill]), '--global', '--yes'];
   for (const agent of agents) args.push('--agent', agent);
   return args;
 }
@@ -70,7 +68,7 @@ export function npxInvocation(args, platform = process.platform) {
 }
 
 function runSkills(args) {
-  const invocation = npxInvocation(['--yes', 'skills', ...args]);
+  const invocation = npxInvocation(['--yes', SKILLS_CLI, ...args]);
   const result = spawnSync(invocation.command, invocation.args, { stdio: 'inherit', env: { ...process.env, DISABLE_TELEMETRY: '1' } });
   if (result.error) throw result.error;
   if (result.status !== 0) process.exitCode = result.status ?? 1;
@@ -78,7 +76,7 @@ function runSkills(args) {
 
 function main() {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
-    console.log('Usage: node setup.mjs [--global --agent <agent>] [--agent <agent> ...]');
+    console.log(`Usage: node setup.mjs [--agent <agent> ...]\nInstalls skills globally. Default agents: ${DEFAULT_AGENTS.join(', ')}`);
     return;
   }
 

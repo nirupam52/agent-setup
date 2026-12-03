@@ -1,6 +1,6 @@
 # Coding Agent Setup
 
-Install the same skills for your coding agents on each computer.
+Install the same global skills for your coding agents on each computer.
 
 ## Before you start
 
@@ -21,15 +21,15 @@ Clone this repository, review `skills.txt`, then run:
 node setup.mjs
 ```
 
-By default, setup installs skills in the current project. This works with PromptScript, which supports project skills but has no global skill directory.
+Setup installs every skill globally, without prompts, for `claude-code` and `codex`. The `codex` install goes to `~/.agents/skills`, which other agents such as Pi and OMP also read.
 
-For a global install, select an agent that supports global skills:
+> **Migration note:** Before this change, `node setup.mjs` installed skills in the current project, supported PromptScript, and the Skills CLI could prompt for agents and scope. Now it always installs globally, without prompts, for Claude Code and Codex. PromptScript has no global skills folder, so setup no longer supports it. Skills that the old default installed in a project stay there. Remove them in that project with `npx skills remove <skill>`.
+
+To select other agents, repeat `--agent`. This replaces the default list:
 
 ```bash
-node setup.mjs --global --agent codex
+node setup.mjs --agent claude-code --agent cursor
 ```
-
-Repeat `--agent` to target more than one agent, for example `--global --agent codex --agent claude-code`. Do not target `promptscript` with `--global`; the Skills CLI will reject it.
 
 ## Update another device
 
@@ -38,4 +38,14 @@ git pull
 node setup.mjs
 ```
 
-Setup installs the latest source version and disables Skills CLI telemetry for its own commands. It does not edit global instruction files or remove skills deleted from `skills.txt`; use the Skills CLI directly for removals.
+Setup installs the latest source version and disables Skills CLI telemetry for its own commands. It uses a pinned Skills CLI version (`SKILLS_CLI` in `setup.mjs`). It does not edit global instruction files.
+
+## Remove a skill
+
+Setup does not remove skills that you delete from `skills.txt`. Remove each one by name with the Skills CLI:
+
+```bash
+npx --yes skills@1.9.1 remove <skill> --global --yes
+```
+
+This removes the skill for every agent that has it. Codex, Pi and OMP share `~/.agents/skills`. If you limit the removal with `--agent claude-code --agent codex`, the shared copy stays while Pi is installed, so Codex keeps the skill.
