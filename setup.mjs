@@ -10,6 +10,18 @@ const root = dirname(fileURLToPath(import.meta.url));
 export const SKILLS_CLI = 'skills@1.9.1';
 // codex installs to ~/.agents/skills, which other agents such as Pi and OMP also read.
 export const DEFAULT_AGENTS = ['claude-code', 'codex'];
+const MIN_NODE_MAJOR = 24;
+
+export function checkNodeVersion(version = process.versions.node) {
+  // Release builds only: a prerelease build of a supported major is not reviewed or tested here.
+  const major = /^(\d+)\.\d+\.\d+$/.exec(version)?.[1];
+  if (major === undefined) {
+    throw new Error(`Node.js ${MIN_NODE_MAJOR} or later is required (found ${version}, a prerelease build). Install a Node.js ${MIN_NODE_MAJOR} release.`);
+  }
+  if (Number(major) < MIN_NODE_MAJOR) {
+    throw new Error(`Node.js ${MIN_NODE_MAJOR} or later is required (found ${version}). Install Node.js ${MIN_NODE_MAJOR} or later.`);
+  }
+}
 
 // On Windows, npx runs through cmd.exe, which treats these characters as syntax.
 const UNSAFE_CHARACTERS = /[\s&|<>^%!"'`()]/;
@@ -100,6 +112,7 @@ function main() {
     console.log(`Usage: node setup.mjs [--agent <agent> ...]\nInstalls skills globally. Default agents: ${DEFAULT_AGENTS.join(', ')}`);
     return;
   }
+  checkNodeVersion();
 
   const options = parseOptions(process.argv.slice(2));
   for (const [source, skills] of groupBySource(parseManifest(readFileSync(join(root, 'skills.txt'), 'utf8')))) {

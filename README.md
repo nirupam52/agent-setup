@@ -4,7 +4,7 @@ Install the same global skills for your coding agents on each computer.
 
 ## Before you start
 
-Install Node.js 20 or later (includes `npx`), then edit [skills.txt](skills.txt) to list the skills you want:
+Install Node.js 24 or later (includes `npx`), then edit [skills.txt](skills.txt) to list the skills you want:
 
 ```text
 # source|skill
