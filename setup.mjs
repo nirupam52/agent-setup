@@ -14,10 +14,12 @@ export const DEFAULT_AGENTS = ['claude-code', 'codex'];
 const MIN_NODE = [22, 20, 0];
 
 export function checkNodeVersion(version = process.versions.node) {
-  const found = version.split('.').map(Number);
+  // The CLI's engine range excludes prerelease builds, so only release versions pass.
+  const found = /^(\d+)\.(\d+)\.(\d+)$/.exec(version)?.slice(1).map(Number);
+  if (!found) throw new Error(`Node.js ${MIN_NODE.join('.')} or later is required (found ${version}, a prerelease build). Install a Node.js 22 release.`);
   for (let index = 0; index < MIN_NODE.length; index += 1) {
-    if ((found[index] ?? 0) > MIN_NODE[index]) return;
-    if ((found[index] ?? 0) < MIN_NODE[index]) {
+    if (found[index] > MIN_NODE[index]) return;
+    if (found[index] < MIN_NODE[index]) {
       throw new Error(`Node.js ${MIN_NODE.join('.')} or later is required (found ${version}). Install Node.js 22 or later.`);
     }
   }

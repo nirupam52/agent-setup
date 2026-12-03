@@ -35,6 +35,7 @@ test('rejects sources that are not pinned to a full commit ID', () => {
 test('requires Node.js 22.20 or later', () => {
   for (const version of ['22.20.0', '22.21.1', '24.0.0', '30.1.2']) assert.doesNotThrow(() => checkNodeVersion(version), version);
   for (const version of ['20.19.2', '22.19.9', '18.0.0']) assert.throws(() => checkNodeVersion(version), /Node\.js 22\.20\.0 or later/, version);
+  for (const version of ['22.20.0-rc.1', '23.0.0-nightly20260101']) assert.throws(() => checkNodeVersion(version), /prerelease build/, version);
 });
 
 test('rejects malformed manifest entries', () => {
