@@ -14,10 +14,16 @@ export const DEFAULT_AGENTS = ['claude-code', 'codex'];
 // On Windows, npx runs through cmd.exe, which treats these characters as syntax.
 const UNSAFE_CHARACTERS = /[\s&|<>^%!"'`()]/;
 const SKILL_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+// Only GitHub "owner/repo" sources pinned to a full lowercase commit ID, so one commit has one spelling.
+// The Skills CLI rejects short IDs.
+const PINNED_SOURCE = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*#[0-9a-f]{40}$/;
 
 function validateEntry(source, skill, rawLine) {
   if (source.startsWith('-') || UNSAFE_CHARACTERS.test(source)) {
     throw new Error(`Invalid source (leading "-", whitespace or shell characters): ${rawLine}`);
+  }
+  if (!PINNED_SOURCE.test(source)) {
+    throw new Error(`Invalid source (use owner/repo#<full 40-character lowercase commit ID>): ${rawLine}`);
   }
   if (!SKILL_NAME.test(skill)) {
     throw new Error(`Invalid skill name (use letters, digits, ".", "_" and "-"): ${rawLine}`);

@@ -1,18 +1,22 @@
 # source|skill
-# Edit this file to choose your skills. Re-run install.sh after changing it.
-# Use an immutable source URL when you need the exact same skill version on every device.
+# Edit this file to choose your skills. Re-run `node setup.mjs` after changing it.
+# Each source is pinned to a reviewed commit: owner/repo#<full 40-character commit ID>.
+# See "Review and update a pin" in README.md before you change a pin.
 
-mattpocock/skills|grill-with-docs
-mattpocock/skills|implement
-mattpocock/skills|tdd
-mattpocock/skills|wayfinder
-mattpocock/skills|teach
-mattpocock/skills|diagnosing-bugs
-mattpocock/skills|to-spec
-mattpocock/skills|prototype
-mattpocock/skills|code-review
-mattpocock/skills|codebase-design
-mattpocock/skills|improve-codebase-architecture
-juliusbrussee/caveman|caveman
-obra/superpowers|verification-before-completion
-leonxlnx/taste-skill|design-taste-frontend
+# Reviewed 2026-12-01 at fe3b143d813e0d9f0b22531e4e4c5f239745d643.
+# implement, wayfinder, to-spec and code-review need setup-matt-pocock-skills once per repository.
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|setup-matt-pocock-skills
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|grill-with-docs
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|implement
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|tdd
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|wayfinder
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|teach
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|diagnosing-bugs
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|to-spec
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|prototype
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|code-review
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|codebase-design
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|improve-codebase-architecture
+
+# Reviewed 2026-12-01 at 22f0b463e7a5e579904dd6211a520321035526f7.
+obra/superpowers#22f0b463e7a5e579904dd6211a520321035526f7|verification-before-completion

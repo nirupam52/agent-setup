@@ -4,14 +4,31 @@ Install the same global skills for your coding agents on each computer.
 
 ## Before you start
 
-Install Node.js (includes `npx`), then edit [skills.txt](skills.txt) to list the skills you want:
+Install Node.js 20 or later (includes `npx`), then edit [skills.txt](skills.txt) to list the skills you want:
 
 ```text
 # source|skill
-mattpocock/skills|tdd
+mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643|tdd
 ```
 
-Each non-comment line installs one skill. Keep the manifest in Git so your devices use the same list. Duplicate lines are ignored.
+Each non-comment line installs one skill. Pin each source as `owner/repo#<full 40-character commit ID>` in lowercase. Setup rejects a source that is not pinned this way, so every device installs the version you reviewed. The Skills CLI rejects short commit IDs. Keep the manifest in Git so your devices use the same list. Duplicate lines are ignored.
+
+## Review and update a pin
+
+1. Get the latest commit of the source:
+
+   ```bash
+   gh api repos/<owner>/<repo>/commits/HEAD --jq .sha
+   ```
+
+2. List the files that changed between the old and the new pin. Then read the changed `SKILL.md` files and bundled files (scripts, references, hooks in the frontmatter) of each skill you install:
+
+   ```bash
+   gh api repos/<owner>/<repo>/compare/<old-sha>...<new-sha> --jq '.files[].filename'
+   ```
+
+3. Replace the commit ID on every line of that source in `skills.txt`, and update the review comment above the lines.
+4. Open a pull request. After it merges, run `node setup.mjs` on each device.
 
 ## Install
 
@@ -38,7 +55,7 @@ git pull
 node setup.mjs
 ```
 
-Setup installs the latest source version and disables Skills CLI telemetry for its own commands. It uses a pinned Skills CLI version (`SKILLS_CLI` in `setup.mjs`). It does not edit global instruction files.
+Setup installs the pinned source versions and disables Skills CLI telemetry for its own commands. It uses a pinned Skills CLI version (`SKILLS_CLI` in `setup.mjs`). It does not edit global instruction files. The Skills CLI itself runs through `npx`, so npm resolves its dependencies at install time.
 
 ## Remove a skill
 
