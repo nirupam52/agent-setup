@@ -45,7 +45,7 @@ Setup installs the latest source version and disables Skills CLI telemetry for i
 Setup does not remove skills that you delete from `skills.txt`. Remove each one by name with the Skills CLI:
 
 ```bash
-npx --yes skills@1.9.1 remove <skill> --global --agent claude-code --agent codex
+npx --yes skills@1.9.1 remove <skill> --global --yes
 ```
 
-`--agent` limits the removal to those agents. Without `--agent`, the CLI removes the skill from every agent.
+This removes the skill for every agent that has it. Codex, Pi and OMP share `~/.agents/skills`. If you limit the removal with `--agent claude-code --agent codex`, the shared copy stays while Pi is installed, so Codex keeps the skill.
