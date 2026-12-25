@@ -1,4 +1,5 @@
 # repository|commit|path|name
+# For a skill stored in this repo, use .|- and a path in the setup commit.
 https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/grill-with-docs|grill-with-docs
 https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/implement|implement
 https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/tdd|tdd
