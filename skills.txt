@@ -1,18 +1,17 @@
-# source|skill
-# Edit this file to choose your skills. Re-run install.sh after changing it.
-# Use an immutable source URL when you need the exact same skill version on every device.
-
-mattpocock/skills|grill-with-docs
-mattpocock/skills|implement
-mattpocock/skills|tdd
-mattpocock/skills|wayfinder
-mattpocock/skills|teach
-mattpocock/skills|diagnosing-bugs
-mattpocock/skills|to-spec
-mattpocock/skills|prototype
-mattpocock/skills|code-review
-mattpocock/skills|codebase-design
-mattpocock/skills|improve-codebase-architecture
-juliusbrussee/caveman|caveman
-obra/superpowers|verification-before-completion
-leonxlnx/taste-skill|design-taste-frontend
+# repository|commit|path|name
+# For a skill stored in this repo, use .|- and a path in the setup commit.
+https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/grill-with-docs|grill-with-docs
+https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/implement|implement
+https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/tdd|tdd
+https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/wayfinder|wayfinder
+https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/productivity/teach|teach
+https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/diagnosing-bugs|diagnosing-bugs
+https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/to-spec|to-spec
+https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/prototype|prototype
+https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/code-review|code-review
+https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/codebase-design|codebase-design
+https://github.com/mattpocock/skills.git|688f28b1fffc493a91d0d92f4a41ec1a8a853194|skills/engineering/improve-codebase-architecture|improve-codebase-architecture
+https://github.com/juliusbrussee/caveman.git|95227c7c981aa64e97c2398cb3d704e2612fe4b7|skills/caveman|caveman
+https://github.com/obra/superpowers.git|522986dabe61efd8bee711a6ffe30df679cf6195|skills/verification-before-completion|verification-before-completion
+# Taste Skill v2.1.5 keeps design-taste-frontend as one skill without nested skill definitions.
+https://github.com/leonxlnx/taste-skill.git|12af471f627f866411b4bd785b19646d3672784c|skills/taste-skill|design-taste-frontend
